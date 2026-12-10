@@ -48,19 +48,42 @@ export function Submit({children,task,label='Save',className='',success}:{childr
 export function Select({values,blank,...rest}:{values:string[];blank?:string}&React.SelectHTMLAttributes<HTMLSelectElement>){
  return <select {...rest}>{blank&&<option value="">{blank}</option>}{values.map(v=><option key={v}>{v}</option>)}</select>;
 }
+const demoPhotos: Record<string, [file: string, author: string, license: string]> = {
+  "demo-01": ["Stacks_of_timber.png","GeorgeHillTimber","CC BY-SA 4.0"],
+  "demo-02": ["Palletswood.jpg","codmoe","CC BY-SA 4.0"],
+  "demo-03": ["Wooden_shelves.jpg","Obuezie","CC BY-SA 4.0"],
+  "demo-04": ["Moving-boxes.jpg","MoveON moving","CC BY-SA 4.0"],
+  "demo-05": ["Amm19_entsorgterZeitungsstapel.jpg","Lusi Lindwurm","CC BY-SA 4.0"],
+  "demo-06": ["Paper_plates_-_isolated.png","Alanthebox","CC0"],
+  "demo-07": ["Empty_Coca_Cola_crate_01.jpg","Satirdan kahraman","CC BY-SA 4.0"],
+  "demo-08": ["Glass_empty.jpg","Paweł Grzywocz","CC BY-SA 2.5"],
+  "demo-09": ["Glass_beverage_bottles_and_crates.jpg","Raudah Mohammed Yaqeen","CC BY-SA 4.0"],
+  "demo-10": ["Cherry_KC_1000-2491.jpg","© Raimond Spekking","CC BY-SA 4.0"],
+  "demo-11": ["Computer_monitor.jpg","Zzubnik","Public domain"],
+  "demo-12": ["Ethernet_cables.jpg","Deavmi","CC BY-SA 3.0"],
+  "demo-13": ["Jeans_and_brown_shirt_folded.jpg","Ejdowning00","CC BY-SA 4.0"],
+  "demo-14": ["Fabric_swatches.jpg","Thegreatmutata","CC0"],
+  "demo-15": ["Aluminium_metal_pieces.jpg","W. Oelen","CC BY-SA 3.0"],
+};
+function getDemoPhoto(listing:Listing){
+ return listing.sample_image ? demoPhotos[listing.sample_image] : undefined;
+}
 export function ListingPhoto({listing,index=0}:{listing:Listing;index?:number}){
  const {context}=useAuth();
  const photo=useImage('rescrap-listings',listing.images[index]??null,context?.profile_id);
- const src=photo.data || (listing.sample_image?asset('material-'+listing.sample_image+'.webp'):null);
+ const demo=getDemoPhoto(listing);
+ const src=photo.data || (demo?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(demo[0])+'?width=500':listing.sample_image?asset('material-'+listing.sample_image+'.webp'):null);
  const [failed,setFailed]=useState<string|null>(null);
- return src&&failed!==src?<img src={src} alt={listing.title} loading="lazy" onError={()=>setFailed(src)}/>:<div className="photo-empty"><ImageIcon aria-hidden="true"/></div>;
+ return src&&failed!==src?<img src={src} alt={listing.title} title={demo?demo[1]+" / "+demo[2]+" via Wikimedia Commons":undefined} loading="lazy" onError={()=>setFailed(src)}/>:<div className="photo-empty"><ImageIcon aria-hidden="true"/></div>;
 }
 export function ListingCard({listing,aside}:{listing:Listing;aside?:ReactNode}){
+ const demo=getDemoPhoto(listing);
  return <article className="listing-card">
   <Link className="listing-photo" to={'/listing/'+listing.id}><ListingPhoto listing={listing}/></Link>
   <div className="listing-info"><span className="eyebrow">{listing.category} · {listing.condition}</span><h3><Link to={'/listing/'+listing.id}>{listing.title}</Link></h3>
   <div className="split"><span className="muted"><MapPin size={14}/>{listing.city}</span><strong>{priceLabel(listing.price)}</strong></div>
   <div className="split"><span>{listing.quantity} {listing.unit} · {listing.status}</span><Link aria-label={'Details about '+listing.title} to={'/listing/'+listing.id}><ArrowUpRight size={19}/></Link></div>
+  {demo&&<small>Illustrative photo by <a href={"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(demo[0])} target="_blank" rel="noreferrer">{demo[1]}</a> · {demo[2]}</small>}
   {aside}</div>
  </article>;
 }
