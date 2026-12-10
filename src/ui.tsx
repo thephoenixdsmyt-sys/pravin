@@ -76,14 +76,15 @@ export function ListingPhoto({listing,index=0}:{listing:Listing;index?:number}){
  const [failed,setFailed]=useState<string|null>(null);
  return src&&failed!==src?<img src={src} alt={listing.title} title={demo?demo[1]+" / "+demo[2]+" via Wikimedia Commons":undefined} loading="lazy" onError={()=>setFailed(src)}/>:<div className="photo-empty"><ImageIcon aria-hidden="true"/></div>;
 }
-export function ListingCard({listing,aside}:{listing:Listing;aside?:ReactNode}){
+export function ListingCard({listing,aside,example=false}:{listing:Listing;aside?:ReactNode;example?:boolean}){
  const demo=getDemoPhoto(listing);
  return <article className="listing-card">
-  <Link className="listing-photo" to={'/listing/'+listing.id}><ListingPhoto listing={listing}/></Link>
-  <div className="listing-info"><span className="eyebrow">{listing.category} · {listing.condition}</span><h3><Link to={'/listing/'+listing.id}>{listing.title}</Link></h3>
+  {example?<div className="listing-photo"><ListingPhoto listing={listing}/></div>:<Link className="listing-photo" to={'/listing/'+listing.id}><ListingPhoto listing={listing}/></Link>}
+  <div className="listing-info"><span className="eyebrow">{listing.category} · {listing.condition}</span><h3>{example?listing.title:<Link to={'/listing/'+listing.id}>{listing.title}</Link>}</h3>
   <div className="split"><span className="muted"><MapPin size={14}/>{listing.city}</span><strong>{priceLabel(listing.price)}</strong></div>
-  <div className="split"><span>{listing.quantity} {listing.unit} · {listing.status}</span><Link aria-label={'Details about '+listing.title} to={'/listing/'+listing.id}><ArrowUpRight size={19}/></Link></div>
+  <div className="split"><span>{listing.quantity} {listing.unit} · {example?'Sample':listing.status}</span>{!example&&<Link aria-label={'Details about '+listing.title} to={'/listing/'+listing.id}><ArrowUpRight size={19}/></Link>}</div>
   {demo&&<small>Illustrative photo by <a href={"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(demo[0])} target="_blank" rel="noreferrer">{demo[1]}</a> · {demo[2]}</small>}
+  {example&&<details><summary>View sample details</summary><p>{listing.description}</p><p>{listing.availability}</p></details>}
   {aside}</div>
  </article>;
 }
