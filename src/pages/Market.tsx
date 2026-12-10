@@ -301,7 +301,7 @@ function MarketplaceExamples({filters}:{filters:URLSearchParams}) {
  const city=filters.get('city')?.trim().toLowerCase();
  const min=filters.get('min'), max=filters.get('max');
  const matches=marketplaceExamples.filter(item=>
-  (!query || query.split(/\\s+/).every(word=>(item.title+' '+item.description).toLowerCase().includes(word))) &&
+  (!query || query.split(/\s+/).every(word=>(item.title+' '+item.description).toLowerCase().includes(word))) &&
   (!city || item.city.toLowerCase().includes(city)) &&
   (['category','condition','pricing','status'] as const).every(key=>!filters.get(key) || filters.get(key)===item[key]) &&
   (!min || item.price>=Number(min)*100) && (!max || item.price<=Number(max)*100));
