@@ -127,3 +127,9 @@ table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}td,th
 @media(max-width:600px){.shell,.nav-inner,.demo-bar,.footer-inner{width:calc(100% - 26px)}.site-header{padding-top:8px}.nav-inner{min-height:58px;padding:6px 8px}.nav-post{padding-inline:9px}.nav-post span,.nav-post svg{display:inline-block}.nav-post svg{width:14px}.brand{font-size:1.34rem}.brand-mark{width:33px;height:33px;margin-right:5px}.hero,.auth-layout,.product,.exchange-grid{grid-template-columns:1fr}.hero{padding-block:20px 13px}.hero-copy{padding:12px 3px 0}.hero-copy h1{font-size:clamp(3.15rem,13vw,5rem);margin:17px 0}.hero-copy>p{margin-bottom:17px}.hero .btn{min-height:42px;padding-inline:11px}.hero-art{aspect-ratio:1.32;border-radius:23px}.hero-frame{inset:10px;border-radius:17px}.hero-stamp{right:15px;top:15px}.hero-caption{left:16px;bottom:16px;padding:8px}.caption-icon{padding:7px}.hero-caption strong{font-size:.83rem}.hero-caption div span{font-size:.69rem}.categories,.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.category-tile{padding:8px;font-size:.78rem}.category-tile>span{min-width:29px}.steps,.listing-grid{grid-template-columns:1fr}.auth-decor{min-height:190px}.auth-panel{min-height:0}.chat{grid-template-columns:1fr;padding:12px}.chat-side{border-right:0;padding-right:0}.chat:not(.chat-selected) .chat-body,.chat-selected .chat-side{display:none}.profile-header .btn{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* Preserve the whole photo inside each card, gallery frame and thumbnail. */
+.listing-photo,.product-image,.thumbs button{background:#f2f6f3}
+.listing-photo img,.product-image img,.thumbs img{object-fit:contain;object-position:center}
+.listing-photo img{padding:.5rem}
+.product-image:not(.zoom) img{padding:.75rem}
