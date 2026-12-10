@@ -31,7 +31,7 @@ The npm lockfile is included and the Pages workflow uses `npm ci`. The publishab
 
 ## GitHub Pages
 
-Use the confirmed dedicated repository. Under Settings  Pages, choose GitHub Actions. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Actions variables. Push the source and check the workflow output, public site and verification links. Configure Auth redirects after the final URL is known.
+Use the confirmed dedicated repository. Under Settings → Pages, choose GitHub Actions. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Actions variables. Push the source and check the workflow output, public site and verification links. Configure Auth redirects after the final URL is known.
 
 ## User guide
 
@@ -51,5 +51,4 @@ Open **Try demo** and create a workspace. Send the invite link to a second brows
 The Administration page shows account and listing activity, user moderation, category management, reports, exchanges, demo workspaces and administrative actions. Pickup addresses and chat attachments stay in participant routes. For a dispute, an administrator can cancel and release the listing after reviewing the report.
 
 See [Architecture and verification](docs/architecture.md) for the schema, workflow and test status.
-
 

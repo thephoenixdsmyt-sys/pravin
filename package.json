@@ -1,0 +1,40 @@
+{
+  "name": "rescrap-marketplace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/check-config.mjs && tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.89.0",
+    "@tanstack/react-query": "5.90.12",
+    "lucide-react": "0.562.0",
+    "motion": "12.23.26",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-hook-form": "7.69.0",
+    "react-router-dom": "7.11.0",
+    "recharts": "3.6.0",
+    "zod": "4.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@tailwindcss/vite": "4.1.18",
+    "@types/node": "24.19.4",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.2",
+    "tailwindcss": "4.1.18",
+    "typescript": "5.9.3",
+    "vite": "7.3.0",
+    "vitest": "4.0.16"
+  }
+}
