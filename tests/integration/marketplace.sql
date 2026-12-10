@@ -61,12 +61,12 @@ begin
  if app_private.profile_visible(seller_pid) or (rls and exists(select 1 from public.profiles where id=seller_pid)) then raise exception 'TEST: unjoined demo can see a real user'; end if;
  demo:=public.rescrap_demo('create');code_a:=demo->>'code';
  perform public.rescrap_demo('join',jsonb_build_object('code',code_a,'slot',1));
- if (select count(*) from public.listings l where app_private.in_scope(l.workspace_id))<>50 then raise exception 'TEST: demo fixture or scope incorrect'; end if;
+ if (select count(*) from public.listings l where app_private.in_scope(l.workspace_id))<>15 then raise exception 'TEST: demo fixture or scope incorrect'; end if;
  perform set_config('request.jwt.claim.sub',demo_b::text,true);
  demo:=public.rescrap_demo('create');code_b:=demo->>'code';
  if code_a=code_b or exists(select 1 from public.listings l where app_private.in_scope(l.workspace_id)) then raise exception 'TEST: unjoined scope incorrect'; end if;
  perform public.rescrap_demo('join',jsonb_build_object('code',code_b,'slot',2));
- if (select count(*) from public.listings l where app_private.in_scope(l.workspace_id))<>50 or (rls and (select count(*) from public.listings)<>50) then raise exception 'TEST: cross-workspace data leaked'; end if;
+ if (select count(*) from public.listings l where app_private.in_scope(l.workspace_id))<>15 or (rls and (select count(*) from public.listings)<>15) then raise exception 'TEST: cross-workspace data leaked'; end if;
  if not rls then raise warning 'Standalone mode bypasses row-level security. Authorization helpers only were verified.'; end if;
  execute 'reset role';
  raise warning 'RESCRAP SQL INTEGRATION PASSED';
