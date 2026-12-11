@@ -1,13 +1,13 @@
 -- Run on a disposable PostgreSQL database after the Supabase stand-ins and migrations.
 do $$
 declare seller uuid:=gen_random_uuid(); buyer uuid:=gen_random_uuid(); third uuid:=gen_random_uuid();
- demo_a uuid:=gen_random_uuid(); demo_b uuid:=gen_random_uuid();
+ demo_a uuid:=gen_random_uuid();
  seller_pid uuid; listing_id uuid; cid uuid; rid uuid:=gen_random_uuid(); xid uuid; proposal uuid;
- message_id uuid:=gen_random_uuid(); demo jsonb; code_a text; code_b text; seen int; constrained bool; rls bool;
+ message_id uuid:=gen_random_uuid(); seen int; constrained bool; rls bool;
 begin
  insert into auth.users(id,is_anonymous,raw_user_meta_data) values
   (seller,false,'{"name":"Seller","city":"Chennai"}'),(buyer,false,'{"name":"Buyer","city":"Chennai"}'),
-  (third,false,'{"name":"Third","city":"Chennai"}'),(demo_a,true,'{}'),(demo_b,true,'{}');
+  (third,false,'{"name":"Third","city":"Chennai"}'),(demo_a,true,'{}');
  execute 'set local role authenticated';
  rls:=row_security_active('public.messages');
  perform set_config('request.jwt.claim.sub',seller::text,true);
@@ -59,14 +59,7 @@ begin
  perform set_config('request.jwt.claims','{"is_anonymous":true}',true);
  perform set_config('request.jwt.claim.sub',demo_a::text,true);
  if app_private.profile_visible(seller_pid) or (rls and exists(select 1 from public.profiles where id=seller_pid)) then raise exception 'TEST: unjoined demo can see a real user'; end if;
- demo:=public.rescrap_demo('create');code_a:=demo->>'code';
- perform public.rescrap_demo('join',jsonb_build_object('code',code_a,'slot',1));
- if (select count(*) from public.listings l where app_private.in_scope(l.workspace_id))<>15 then raise exception 'TEST: demo fixture or scope incorrect'; end if;
- perform set_config('request.jwt.claim.sub',demo_b::text,true);
- demo:=public.rescrap_demo('create');code_b:=demo->>'code';
- if code_a=code_b or exists(select 1 from public.listings l where app_private.in_scope(l.workspace_id)) then raise exception 'TEST: unjoined scope incorrect'; end if;
- perform public.rescrap_demo('join',jsonb_build_object('code',code_b,'slot',2));
- if (select count(*) from public.listings l where app_private.in_scope(l.workspace_id))<>15 or (rls and (select count(*) from public.listings)<>15) then raise exception 'TEST: cross-workspace data leaked'; end if;
+ if has_function_privilege(current_user,'public.rescrap_demo(text,jsonb)','EXECUTE') then raise exception 'TEST: demo endpoint is still enabled'; end if;
  if not rls then raise warning 'Standalone mode bypasses row-level security. Authorization helpers only were verified.'; end if;
  execute 'reset role';
  raise warning 'RESCRAP SQL INTEGRATION PASSED';

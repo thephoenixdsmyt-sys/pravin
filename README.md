@@ -24,7 +24,7 @@ The npm lockfile is included and the Pages workflow uses `npm ci`. The publishab
 2. Enable email sign-up and email verification. Configure SMTP for external verification and password recovery. Set the Auth Site URL to the final Pages URL, and allow the staging and local URLs plus their `?flow=recovery` redirects. Password recovery uses a link opened in the browser session that requested it.
 3. Keep `app_private` out of exposed Data API schemas. Verify database grants and row-level security with separate user identities. Keep the three application Storage buckets private.
 4. Configure Realtime and turn off public channel access for typing broadcasts. The migration subscribes the app tables to the Supabase Realtime publication.
-5. For the isolated demo, enable anonymous Auth with project rate limits appropriate to staging. Demo workspaces expire after eight hours. Hosted abuse protection, expired-workspace cleanup and demo asset verification are release gates.
+5. Keep anonymous sign-ins disabled in the production Supabase Auth settings.
 6. Enable Supabase Cron and schedule `select app_private.maintenance();` every ten minutes. This sends one pickup reminder per member per proposal and expires old pending offers. Retain expired workspaces until the project operator approves a cleanup policy that deletes Storage media through the Storage API.
 7. Deploy the `delete-account` Edge Function. Set `RESCRAP_ORIGIN` to the site origin, such as `https://thephoenixdsmyt-sys.github.io` for that owner's GitHub Pages subdomain. Verify account deletion and partial-failure recovery in staging before live use.
 8. Bootstrap an administrator after their verified sign-up. In the dedicated project's SQL editor, update `app_private.identities.admin` for the exact verified `auth.users.id`. The role cannot be assigned in the app.
@@ -42,9 +42,6 @@ Use the confirmed dedicated repository. Under Settings → Pages, choose GitHub 
 - Use Exchanges to propose a pickup and share the precise location. The other participant accepts the time. Both accounts confirm collection once the pickup time arrives, then each can send a review.
 - Use the Reports menu for unsafe listings, members or conversations. Disputes are submitted from the exchange.
 
-## Demo guide
-
-Open **Try demo** and create a workspace. Send the invite link to a second browser or device. Choose different fictional profiles, then use the marketplace and messaging normally. Production accounts do not populate the demo sample listings.
 
 ## Administrator guide
 

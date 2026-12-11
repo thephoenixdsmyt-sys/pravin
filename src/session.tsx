@@ -12,7 +12,8 @@ export function SessionProvider({children}:{children:ReactNode}){
  const [session,setSession]=useState<Session|null>(null);
  const [ready,setReady]=useState(!client);
  const qc=useQueryClient();
- const authId=session?.user.id;
+ const activeSession=session?.user.is_anonymous ? null : session;
+ const authId=activeSession?.user.id;
  const {data:context,isPending,error,refetch}=useQuery({queryKey:['context',authId],enabled:Boolean(authId),queryFn:()=>rpc<Context>('market','context'),staleTime:30_000});
  useEffect(()=>{
   if(!client)return;
@@ -23,6 +24,9 @@ export function SessionProvider({children}:{children:ReactNode}){
   });
   return ()=>subscription.unsubscribe();
  },[qc]);
+ useEffect(()=>{
+  if(session?.user.is_anonymous&&client)void client.auth.signOut({scope:'local'});
+ },[session]);
  useEffect(()=>{
   const pid=context?.profile_id;
   if(!client||!pid)return;
@@ -37,6 +41,6 @@ export function SessionProvider({children}:{children:ReactNode}){
   channel.subscribe(status=>{if(status==='SUBSCRIBED'){for(const table of ['messages','conversations','offers','transactions','pickup_proposals','notifications','unread'])void qc.invalidateQueries({queryKey:[table]});}});
   return ()=>{void api.removeChannel(channel);};
  },[context?.profile_id,qc]);
- return <Auth.Provider value={{session,context,loading:!ready||Boolean(authId&&isPending),error,refresh:refetch}}>{children}</Auth.Provider>;
+ return <Auth.Provider value={{session:activeSession,context,loading:!ready||Boolean(authId&&isPending),error,refresh:refetch}}>{children}</Auth.Provider>;
 }
 

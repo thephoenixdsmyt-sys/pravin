@@ -1,7 +1,7 @@
 
 import {Component,lazy,Suspense,useEffect,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
-import {HashRouter,Link,NavLink,Route,Routes,useLocation} from 'react-router-dom';
+import {HashRouter,Link,Navigate,NavLink,Route,Routes,useLocation} from 'react-router-dom';
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
 import {ArrowRight,ArrowUpRight,Bell,Boxes,ChevronRight,Leaf,Menu,PackagePlus,Recycle} from 'lucide-react';
 import {MotionConfig,motion} from 'motion/react';
@@ -37,11 +37,10 @@ function Header(){
  <div className="nav-inner"><Brand/><nav className="main-nav" aria-label="Main">
   <NavLink to="/marketplace">Marketplace</NavLink><NavLink to="/how-it-works">How it works</NavLink><NavLink to="/about">About</NavLink>
  </nav><div className="nav-actions">
-  {session&&context?.profile_id?<><Link className="btn ghost icon-btn" to="/notifications" aria-label={'Notifications'+(unread.data?' ('+unread.data+' unread)':'')}><Bell size={19}/>{Boolean(unread.data)&&<span className="alarm-dot"/>}</Link><Link className="btn secondary desktop-action" to="/dashboard">Dashboard</Link></>:<><Link className="btn ghost desktop-action" to="/signin">Sign in</Link><Link className="btn secondary desktop-action" to="/demo">Try demo</Link></>}
+  {session&&context?.profile_id?<><Link className="btn ghost icon-btn" to="/notifications" aria-label={'Notifications'+(unread.data?' ('+unread.data+' unread)':'')}><Bell size={19}/>{Boolean(unread.data)&&<span className="alarm-dot"/>}</Link><Link className="btn secondary desktop-action" to="/dashboard">Dashboard</Link></>:<><Link className="btn ghost desktop-action" to="/signin">Sign in</Link><Link className="btn secondary desktop-action" to="/register">Create account</Link></>}
   <Link className="btn primary nav-post" to="/post"><PackagePlus size={17}/> <span>Post scrap</span></Link>
-  <details className="mobile-menu" key={pathname}><summary aria-label="Open menu"><Menu size={23}/></summary><nav aria-label="Mobile"><Link to="/marketplace">Marketplace</Link><Link to="/how-it-works">How it works</Link><Link to="/about">About</Link><Link to="/demo">Try demo</Link><Link to={session?'/dashboard':'/signin'}>{session?'Dashboard':'Sign in'}</Link></nav></details>
+  <details className="mobile-menu" key={pathname}><summary aria-label="Open menu"><Menu size={23}/></summary><nav aria-label="Mobile"><Link to="/marketplace">Marketplace</Link><Link to="/how-it-works">How it works</Link><Link to="/about">About</Link><Link to={session?'/dashboard':'/signin'}>{session?'Dashboard':'Sign in'}</Link></nav></details>
  </div></div>
- {context?.workspace_id&&<div className="demo-bar">Demo workspace <Link to="/demo">Invite another device <ArrowRight size={14}/></Link></div>}
  </header>;
 }
 function Footer(){return <footer><div className="footer-inner"><div><Brand/><p>Your Waste. Someone’s Resource.</p></div><nav aria-label="Footer"><Link to="/marketplace">Marketplace</Link><Link to="/safety">Safety</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></nav><span>© {new Date().getFullYear()} ReScrap</span></div></footer>;}
@@ -87,10 +86,11 @@ function App(){
  <Suspense fallback={<div className="shell section"><FetchState pending error={null}/></div>}>
  <Routes><Route index element={<Home/>}/>
  {['how-it-works','about','safety','privacy','terms'].map(p=><Route key={p} path={p} element={<Info page={p}/>}/>)}
+ <Route path="demo" element={<Navigate to="/marketplace" replace/>}/>
  <Route path="marketplace" element={<Market mode="browse"/>}/><Route path="listing/:id" element={<Market mode="detail"/>}/>
  <Route path="post" element={<Require><Market mode="edit"/></Require>}/><Route path="post/:id" element={<Require><Market mode="edit"/></Require>}/>
  <Route path="my-listings" element={<Require><Market mode="mine"/></Require>}/><Route path="saved" element={<Require><Market mode="saved"/></Require>}/>
- {['signin','register','forgot','reset','demo','profile/:id','settings'].map(path=><Route key={path} path={path} element={path==='settings'?<Require><Account mode={path}/></Require>:<Account key={path} mode={path}/>}/>)}
+ {['signin','register','forgot','reset','profile/:id','settings'].map(path=><Route key={path} path={path} element={path==='settings'?<Require><Account mode={path}/></Require>:<Account key={path} mode={path}/>}/>)}
  {['dashboard','impact','notifications'].map(path=><Route key={path} path={path} element={<Require><Workspace mode={path}/></Require>}/>)}
  <Route path="messages/:id?" element={<Require><Messages/></Require>}/><Route path="exchanges/:id?" element={<Require><Exchanges/></Require>}/>
  <Route path="admin" element={<Require><Admin/></Require>}/>

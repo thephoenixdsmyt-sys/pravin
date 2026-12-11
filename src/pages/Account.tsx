@@ -56,43 +56,6 @@ function CredentialForm({mode}:{mode:string}){
  {!registering&&!forgot&&!reset?<div className="split"><Link to="/forgot">Forgot password?</Link><Link to={'/register'+(next?'?next='+encodeURIComponent(next):'')}>Create an account</Link></div>:<Link className="text-link" to="/signin">Back to sign in</Link>}
  </div></section>;
 }
-type Demo={code:string;expires_at:string;host:boolean;missing?:boolean;slots:{slot:number;name:string;category:string;available:boolean}[]};
-function DemoPage(){
- const {session,context,refresh}=useAuth();const [workspace,setWorkspace]=useState<Demo>();const [params]=useSearchParams();const navigate=useNavigate();const qc=useQueryClient();
- const action=useAction();const code=params.get('code')??'';
- async function load(op:string,entered?:string){
-  const auth=db().auth;
-  const {session:current}=await get<{session:{user:{is_anonymous?:boolean}}|null}>(auth.getSession());
-  if(current&&!current.user.is_anonymous)throw new Error('Sign out or use another browser session to join a demo.');
-  if(!current)await get(auth.signInAnonymously());
-  const room=await rpc<Demo>('demo',op,{code:entered});
-  if(room.missing)throw new Error('This demo code is invalid or has expired.');
-  setWorkspace(room);
- }
- async function copy(){
-  const share=location.origin+location.pathname+'#/demo?code='+encodeURIComponent(context?.code??workspace?.code??'');
-  await navigator.clipboard.writeText(share);
- }
- return <section className="shell section narrow"><div className="page-heading"><p className="eyebrow">College demonstration</p><h1>Try ReScrap</h1><p>Start a private demo workspace or join one from a second device. Each device chooses a fictional profile.</p></div>
- {!client&&<Notice error>The demo backend is awaiting configuration.</Notice>}
- {session&&!session.user.is_anonymous?<Notice>Use a separate browser session to keep your regular account signed in.</Notice>:context?.workspace_id? <div className="panel form">
- <h2>Your workspace is ready</h2><p className="mono">{context.code}</p>
- <div className="actions"><Link className="btn primary" to="/marketplace">Open demo marketplace</Link><ActionButton className="btn secondary" task={copy} success="Invite link copied.">Copy invite link</ActionButton></div>
- <ActionButton className="btn ghost" task={async()=>{await signOut();navigate('/');}}>Leave demo on this device</ActionButton>
- {context.host&&<ActionButton className="btn danger" task={async()=>{if(!confirm('Close this demo for everyone?'))return;await rpc('demo','reset');await signOut();await refresh();setWorkspace(undefined);}}>Close workspace for everyone</ActionButton>}
- </div>:<div className="panel form">
- <div className="actions"><button className="btn primary" disabled={!client||action.busy} onClick={()=>void action.run(()=>load('create'))}>Start new workspace</button></div>
- <form className="form" onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);void action.run(()=>load('lookup',safeText(data.get('code'))));}}>
- <label>Workspace code<input name="code" defaultValue={code} required minLength={32} maxLength={32} pattern="[A-Fa-f0-9]{32}" autoComplete="off"/></label><button className="btn secondary" disabled={!client||action.busy}>Find workspace</button></form>
- {action.status}
- {workspace&&<><div className="split"><h2>Choose a profile</h2><ActionButton className="btn secondary" task={copy} success="Invite link copied.">Copy invite link</ActionButton></div><p>Expires {formatDate(workspace.expires_at)}</p><div className="demo-slots">
- {workspace.slots.map(slot=><button key={slot.slot} type="button" className="demo-slot" disabled={!slot.available||action.busy} onClick={()=>void action.run(async()=>{
-   await rpc('demo','join',{code:workspace.code,slot:slot.slot});
-   await qc.invalidateQueries({queryKey:['context']});navigate('/marketplace');
- })}><UserRound size={21}/><strong>{slot.name}</strong><span>{slot.available?slot.category:'In use'}</span></button>)}</div></>}
- </div>}
- </section>;
-}
 function PublicProfile(){
  const {id}=useParams();const {context}=useAuth(), qc=useQueryClient();
  const pid=context?.profile_id;
@@ -143,7 +106,6 @@ function Settings(){
  <ActionButton className="btn secondary" task={async()=>{await signOut();navigate('/');}}>Sign out</ActionButton></section>;
 }
 export default function Account({mode}:{mode:string}){
- if(mode==='demo')return <DemoPage/>;
  if(mode==='settings')return <Settings/>;
  if(mode.startsWith('profile'))return <PublicProfile/>;
  return <CredentialForm mode={mode}/>;
