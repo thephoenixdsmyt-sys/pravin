@@ -1,5 +1,5 @@
 
-import {Component,lazy,Suspense,useEffect,type ReactNode} from 'react';
+import {Component,lazy,Suspense,useEffect,useState,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {HashRouter,Link,Navigate,NavLink,Route,Routes,useLocation} from 'react-router-dom';
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
@@ -79,12 +79,34 @@ function Info({page}:{page:string}){
  const pages:Record<string,[string,string[]]>={about:['About ReScrap',['ReScrap connects households, students, workshops and local businesses that have surplus materials with people who can reuse them.','Our marketplace supports free exchanges, fixed-price listings and negotiated offers.']],safety:['Pickup and listing safety',['Keep discussions in ReScrap and use a public or otherwise safe pickup location whenever possible. Inspect the material before arranging payment.','Hazardous chemicals, medical waste, explosives, stolen goods and dangerous regulated materials are prohibited. Use the report option on a listing or conversation if you see a concern.']],privacy:['Privacy',['Public listings show the pickup area and listing details. Exact pickup details are shared with the participants in an exchange.','Your email address stays in the authentication system. Use Settings to manage your public profile and notification preferences.']],terms:['Marketplace terms',['Create accurate listings for materials you have authority to exchange and follow applicable laws.','Users arrange payment and pickup directly. ReScrap provides listing, communication and pickup coordination tools.']]};
  const [heading,body]=pages[page];return <article className="shell section prose"><h1>{heading}</h1>{body.map(p=><p key={p}>{p}</p>)}</article>;
 }
+function StartupIntro(){
+ const [visible,setVisible]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ useEffect(()=>{
+  if(!visible)return;
+  const dismiss=()=>setVisible(false);
+  const timeout=window.setTimeout(dismiss,1200);
+  window.addEventListener('keydown',dismiss,{once:true});
+  return ()=>{
+   window.clearTimeout(timeout);
+   window.removeEventListener('keydown',dismiss);
+  };
+ },[visible]);
+ if(!visible)return null;
+ return <div className="startup-intro" aria-hidden="true">
+  <div className="startup-brand">
+   <span className="startup-symbol"><Recycle size={38}/></span>
+   <strong>Re<span>Scrap</span>.</strong>
+   <span className="startup-track"/>
+  </div>
+ </div>;
+}
 function App(){
  const routerLocation=useLocation();
+ const transitionPath=routerLocation.pathname.replace(/^\/(messages|exchanges)\/[^/]+\/?$/,'/$1');
  useEffect(()=>{window.scrollTo({top:0});},[routerLocation.pathname]);
- return <><a className="skip" href="#page-content" onClick={e=>{e.preventDefault();document.getElementById('page-content')?.focus();}}>Skip to content</a><Header/><main id="page-content" tabIndex={-1}>
+ return <><StartupIntro/><a className="skip" href="#page-content" onClick={e=>{e.preventDefault();document.getElementById('page-content')?.focus();}}>Skip to content</a><Header/><main id="page-content" tabIndex={-1}>
  <Suspense fallback={<div className="shell section"><FetchState pending error={null}/></div>}>
- <Routes><Route index element={<Home/>}/>
+ <div className="route-content" key={transitionPath}><Routes><Route index element={<Home/>}/>
  {['how-it-works','about','safety','privacy','terms'].map(p=><Route key={p} path={p} element={<Info page={p}/>}/>)}
  <Route path="demo" element={<Navigate to="/marketplace" replace/>}/>
  <Route path="marketplace" element={<Market mode="browse"/>}/><Route path="listing/:id" element={<Market mode="detail"/>}/>
@@ -94,7 +116,7 @@ function App(){
  {['dashboard','impact','notifications'].map(path=><Route key={path} path={path} element={<Require><Workspace mode={path}/></Require>}/>)}
  <Route path="messages/:id?" element={<Require><Messages/></Require>}/><Route path="exchanges/:id?" element={<Require><Exchanges/></Require>}/>
  <Route path="admin" element={<Require><Admin/></Require>}/>
- <Route path="*" element={<Empty title="Page unavailable"><Link to="/">Return home</Link></Empty>}/></Routes>
+ <Route path="*" element={<Empty title="Page unavailable"><Link to="/">Return home</Link></Empty>}/></Routes></div>
  </Suspense></main><Footer/></>;
 }
 createRoot(document.getElementById('root')!).render(<ErrorBoundary><QueryClientProvider client={queryClient}><SessionProvider><MotionConfig reducedMotion="user"><HashRouter><App/></HashRouter></MotionConfig></SessionProvider></QueryClientProvider></ErrorBoundary>);
