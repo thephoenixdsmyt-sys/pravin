@@ -1,1 +1,92 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7faf8"><meta name="description" content="Find and exchange reusable materials with your local community."><title>ReScrap · Your Waste. Someone’s Resource.</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7faf8">
+  <meta name="description" content="Find and exchange reusable materials with your local community.">
+  <title>ReScrap · Your Waste. Someone’s Resource.</title>
+  <style>
+    .startup-intro { display: none !important; }
+    .opening-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 1001;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: #f6fff9;
+      background: radial-gradient(ellipse at 50% 43%, #17674f, #052f26 74%);
+      font-family: system-ui, sans-serif;
+      animation: opening-exit .64s cubic-bezier(.7, 0, .2, 1) 1.78s forwards;
+    }
+    .opening-lockup {
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      animation: opening-content-exit .32s ease-in 1.66s forwards;
+    }
+    .opening-mark {
+      display: grid;
+      place-items: center;
+      width: clamp(76px, 20vw, 112px);
+      aspect-ratio: 1;
+      border: 1px solid #9ef1ca75;
+      border-radius: 29%;
+      background: #9ef1ca1c;
+      box-shadow: 0 0 64px #77e5b53d;
+      animation: opening-rise .54s cubic-bezier(.18, .8, .22, 1) backwards;
+    }
+    .opening-mark span {
+      color: #a7f3d0;
+      font-size: clamp(44px, 11vw, 67px);
+      line-height: 1;
+      animation: opening-spin .85s cubic-bezier(.18, .8, .22, 1) backwards;
+    }
+    .opening-name {
+      font-size: clamp(3rem, 13vw, 6rem);
+      line-height: 1;
+      letter-spacing: -.075em;
+      animation: opening-rise .62s cubic-bezier(.18, .8, .22, 1) .24s backwards;
+    }
+    .opening-name span { color: #a7f3d0; }
+    .opening-tagline {
+      color: #d5f6e6;
+      font-size: clamp(.84rem, 3.5vw, 1.1rem);
+      animation: opening-rise .58s ease-out .52s backwards;
+    }
+    @keyframes opening-rise {
+      from { opacity: 0; transform: translateY(16px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes opening-spin {
+      from { opacity: 0; transform: rotate(-120deg) scale(.65); }
+      to { opacity: 1; transform: rotate(0) scale(1); }
+    }
+    @keyframes opening-content-exit {
+      to { opacity: 0; transform: translateY(-14px); }
+    }
+    @keyframes opening-exit {
+      from { clip-path: inset(0); }
+      to { clip-path: inset(0 0 100%); visibility: hidden; }
+    }
+    body:focus-within .opening-intro { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .opening-intro { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="opening-intro" aria-hidden="true">
+    <div class="opening-lockup">
+      <span class="opening-mark"><span>♻︎</span></span>
+      <strong class="opening-name">Re<span>Scrap</span>.</strong>
+      <span class="opening-tagline">Your Waste. Someone’s Resource.</span>
+    </div>
+  </div>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
