@@ -72,8 +72,15 @@
       to { clip-path: inset(0 0 100%); visibility: hidden; }
     }
     body:focus-within .opening-intro { display: none; }
+    @keyframes opening-still {
+      from { visibility: visible; }
+      to { visibility: hidden; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .opening-intro { display: none; }
+      .opening-intro {
+        animation: opening-still 2.4s step-end forwards !important;
+      }
+      .opening-intro * { animation: none; }
     }
   </style>
 </head>
